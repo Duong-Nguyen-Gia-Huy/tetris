@@ -1,6 +1,7 @@
 import java.awt.Color;
 // import javax.swing.*;
-import java.awt.*;
+import java.awt.Graphics2D;
+import java.awt.BasicStroke;
 
 public class PlayManager {
     //main play area
