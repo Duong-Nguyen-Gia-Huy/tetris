@@ -24,6 +24,10 @@ public class Mino {
 
     }
     public void draw(Graphics2D g2){
-
+        g2.setColor(b[0].c);
+        g2.fillRect(b[0].x, b[0].y, Block.size,Block.size);
+        g2.fillRect(b[1].x, b[1].y, Block.size,Block.size);
+        g2.fillRect(b[2].x, b[2].y, Block.size,Block.size);
+        g2.fillRect(b[3].x, b[3].y, Block.size,Block.size);
     }
 }

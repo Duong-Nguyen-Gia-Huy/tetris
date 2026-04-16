@@ -4,6 +4,9 @@ import java.awt.Graphics2D;
 import java.awt.BasicStroke;
 import java.awt.Font;
 import java.awt.RenderingHints;
+import mino.Mino;
+import mino.Block;
+import mino.Mino_L1;
 
 public class PlayManager {
     //main play area
@@ -13,15 +16,28 @@ public class PlayManager {
     public static int r_x;
     public static int t_y;
     public static int b_y;
+//Mino
+    Mino currentMino;
+    final int mino_start_x;
+    final int mino_start_y;
+
+
 
     public PlayManager(){
         l_x = (1280/2)-(width/2); //middle of the window
         r_x = l_x+width;
         t_y = 50;
         b_y = t_y+height;
+        //start drop mino
+        mino_start_x = l_x +(width/2) - Block.size;
+        mino_start_y = t_y + Block.size;
+        // set the starting mino
+        currentMino = new Mino_L1();
+        currentMino.setXY(mino_start_x,mino_start_y);
+
     }
     public void update(){
-
+        currentMino.update();
     }
     public void draw(Graphics2D g2){
         //draw play area
@@ -35,5 +51,10 @@ public class PlayManager {
         g2.setFont(new Font("Arial",Font.PLAIN,30));
         g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         g2.drawString("NEXT", x+60, y+30);
+
+        //Draw the currentMino
+        if ( currentMino!= null){
+            currentMino.draw(g2);
+        }
     }
 }
