@@ -1,11 +1,13 @@
+package main;
 import java.awt.*;
 // import java.awt.event.*;
 import javax.swing.*;
 
+
 public class GamePanel extends JPanel implements Runnable{
     //general information
-    final int PANEL_WIDTH = 1280;
-    final int PANEL_HEIGHT = 720;
+    final static int PANEL_WIDTH = 1280;
+    final static int PANEL_HEIGHT = 720;
     final int FPS = 60;
 
     PlayManager pm;
@@ -19,6 +21,11 @@ public class GamePanel extends JPanel implements Runnable{
         this.setPreferredSize(new Dimension(PANEL_WIDTH, PANEL_HEIGHT));
         this.setBackground(Color.black);
         this.setLayout(null);
+
+        //implements KeyListener
+        this.addKeyListener(new KeyHandler());
+        this.setFocusable(true);
+
 
         pm=new PlayManager();
     }
@@ -49,6 +56,7 @@ public class GamePanel extends JPanel implements Runnable{
 
     }
     private void update() {
+        
         pm.update();
     }
     public void paintComponent(Graphics g){

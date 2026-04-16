@@ -1,3 +1,4 @@
+package main;
 import javax.swing.JFrame;
 
 public class winFrame extends JFrame{
@@ -14,5 +15,7 @@ public class winFrame extends JFrame{
 
         this.setLocationRelativeTo(null);
         this.setVisible(true);
+
+        panel.launchGame();
     }
 }

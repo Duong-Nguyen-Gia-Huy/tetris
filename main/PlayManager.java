@@ -1,3 +1,4 @@
+package main;
 import java.awt.Color;
 // import javax.swing.*;
 import java.awt.Graphics2D;
@@ -20,11 +21,11 @@ public class PlayManager {
     Mino currentMino;
     final int mino_start_x;
     final int mino_start_y;
-
-
+//Others
+public static int dropInterval = 60;
 
     public PlayManager(){
-        l_x = (1280/2)-(width/2); //middle of the window
+        l_x = (GamePanel.PANEL_WIDTH/2)-(width/2); //middle of the window
         r_x = l_x+width;
         t_y = 50;
         b_y = t_y+height;
