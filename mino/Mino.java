@@ -3,12 +3,10 @@ package mino;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import main.PlayManager;
-import java.awt.event.KeyEvent;
-import java.awt.event.KeyListener;
 import main.KeyHandler;
 
 public class Mino {
-    
+    boolean leftCollision=false,rightCollision=false,bottomCollision=false;
     public Block b[] = new Block[4];
     public Block tempB[] = new Block[4];
     int autoDropCounter =0;
@@ -26,16 +24,17 @@ public class Mino {
     }
     public void setXY(int x, int y) {}
     public void updateXY(int direction) {
-
-        this.direction =direction;
-        b[0].x=tempB[0].x;
-        b[0].y=tempB[0].y;
-        b[1].x=tempB[1].x;
-        b[1].y=tempB[1].y;
-        b[2].x=tempB[2].x;
-        b[2].y=tempB[2].y;
-        b[3].x=tempB[3].x;
-        b[3].y=tempB[3].y;
+        checkRotateCollision();
+        if(leftCollision==false && rightCollision==false && bottomCollision==false)
+            {this.direction =direction;
+            b[0].x=tempB[0].x;
+            b[0].y=tempB[0].y;
+            b[1].x=tempB[1].x;
+            b[1].y=tempB[1].y;
+            b[2].x=tempB[2].x;
+            b[2].y=tempB[2].y;
+            b[3].x=tempB[3].x;
+            b[3].y=tempB[3].y;}
     }
     // rotate
     public void getDirection1() {
@@ -50,14 +49,56 @@ public class Mino {
     public void getDirection4() {
         
     }
+    public void checkMoveCollision(){
+        leftCollision = false;
+        rightCollision = false;
+        bottomCollision = false;
+        for ( int i = 0; i< b.length;i++){
+            if (b[i].x+ Block.size == PlayManager.r_x){
+                rightCollision = true;
+            }
+        }
+        for ( int i = 0; i< b.length;i++){
+            if (b[i].x== PlayManager.l_x){
+                leftCollision = true;
+            }
+        }
+        for ( int i = 0; i< b.length;i++){
+            if (b[i].y+ Block.size == PlayManager.b_y){
+                bottomCollision = true;
+            }
+        }
+    }
+    public void checkRotateCollision(){
+        leftCollision = false;
+        rightCollision = false;
+        bottomCollision = false;
+        for ( int i = 0; i< b.length;i++){
+            if (tempB[i].x+ Block.size > PlayManager.r_x){
+                rightCollision = true;
+            }
+        }
+        for ( int i = 0; i< b.length;i++){
+            if (tempB[i].x< PlayManager.l_x){
+                leftCollision = true;
+            }
+        }
+        for ( int i = 0; i< b.length;i++){
+            if (tempB[i].y+ Block.size > PlayManager.b_y){
+                bottomCollision = true;
+            }
+        }
+    }
     public void update() {
 if(KeyHandler.down) {
+    if(bottomCollision == false){
             b[0].y+=Block.size;
             b[1].y+=Block.size;
             b[2].y+=Block.size;
             b[3].y+=Block.size;
 //when moved, reset counter
             autoDropCounter = 0;
+        }
 
             KeyHandler.down = false;
 
@@ -72,27 +113,36 @@ if(KeyHandler.down) {
 
             KeyHandler.up = false;
         }
+        checkMoveCollision();
         if(KeyHandler.left) {
+
+            if( leftCollision == false){
             b[0].x-=Block.size;
             b[1].x-=Block.size;
             b[2].x-=Block.size;
             b[3].x-=Block.size;
+            }
 //when moved, reset counter
 
             KeyHandler.left = false;
         }
         if(KeyHandler.right) {
+
+            if (rightCollision == false){
             b[0].x+=Block.size;
             b[1].x+=Block.size;
             b[2].x+=Block.size;
             b[3].x+=Block.size;
+            }
 //when moved, reset counter
 
             KeyHandler.right = false;
         }
 
-
+        if(bottomCollision==false){
         autoDropCounter++;
+    }
+// đang làm dở đoạn này
         if(autoDropCounter == PlayManager.dropInterval) {
             
             b[0].y += Block.size;
