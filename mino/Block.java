@@ -11,8 +11,9 @@ public class Block extends Rectangle{
         this.c=c;
     }
     public void draw(Graphics2D g2){
+        int margin = 2;
         g2.setColor(c);
-        g2.fillRect(x,y,size,size);
+        g2.fillRect(x+margin,y+margin,size-2*margin,size-2*margin);
     }
 
     

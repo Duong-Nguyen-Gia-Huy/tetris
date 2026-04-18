@@ -11,6 +11,18 @@ public class Mino {
     public Block tempB[] = new Block[4];
     int autoDropCounter =0;
     int direction = 1;
+    public boolean activate = true;
+    public boolean deactivating;
+    int deactivatingCounter=0;
+
+
+
+
+
+
+
+
+
     public void create(Color c) {
         b[0]= new Block(c);
         b[1]= new Block(c);
@@ -53,6 +65,8 @@ public class Mino {
         leftCollision = false;
         rightCollision = false;
         bottomCollision = false;
+        //check if it collide another blocks
+        checkBlockCollision();
         for ( int i = 0; i< b.length;i++){
             if (b[i].x+ Block.size == PlayManager.r_x){
                 rightCollision = true;
@@ -63,6 +77,7 @@ public class Mino {
                 leftCollision = true;
             }
         }
+        
         for ( int i = 0; i< b.length;i++){
             if (b[i].y+ Block.size == PlayManager.b_y){
                 bottomCollision = true;
@@ -73,6 +88,8 @@ public class Mino {
         leftCollision = false;
         rightCollision = false;
         bottomCollision = false;
+        //check if it collide another blocks
+        checkBlockCollision();
         for ( int i = 0; i< b.length;i++){
             if (tempB[i].x+ Block.size > PlayManager.r_x){
                 rightCollision = true;
@@ -90,6 +107,10 @@ public class Mino {
         }
     }
     public void update() {
+        if(deactivating){
+            deactivating();
+        }
+
 if(KeyHandler.down) {
     if(bottomCollision == false){
             b[0].y+=Block.size;
@@ -103,7 +124,7 @@ if(KeyHandler.down) {
             KeyHandler.down = false;
 
         }
-        if(KeyHandler.up) {
+        if(KeyHandler.up ) {
             switch(direction){
             case 1: getDirection2();break;
             case 2: getDirection3();break;
@@ -139,10 +160,12 @@ if(KeyHandler.down) {
             KeyHandler.right = false;
         }
 
-        if(bottomCollision==false){
-        autoDropCounter++;
+        if(bottomCollision){
+            deactivating=true;
+
     }
-// đang làm dở đoạn này
+        else{
+        autoDropCounter++;
         if(autoDropCounter == PlayManager.dropInterval) {
             
             b[0].y += Block.size;
@@ -150,10 +173,42 @@ if(KeyHandler.down) {
             b[2].y += Block.size;
             b[3].y += Block.size;
             autoDropCounter = 0;
+    }}
     }
+    //check block collision
+    private void checkBlockCollision(){
+        for( int i =0; i<PlayManager.staticBlocks.size();i++){
+            int targetX = PlayManager.staticBlocks.get(i).x;
+            int targetY = PlayManager.staticBlocks.get(i).y;
+            //check down
+        for (int j=0;j<b.length;j++){
+            if(b[j].y+Block.size == targetY && b[j].x == targetX){
+                bottomCollision= true;
+            }
+}           //check left
+        for (int j=0;j<b.length;j++){
+            if(b[j].x-Block.size == targetX && b[j].y == targetY){
+                leftCollision= true;
+            }         
+}      
+            //check right
+        for (int j=0;j<b.length;j++){
+            if(b[j].x+Block.size == targetX && b[j].y == targetY){
+                rightCollision= true;
+            }         
+}  
+}
     }
-
-    
+    private void deactivating() {
+            deactivatingCounter++;
+            if(deactivatingCounter == 45){
+                deactivatingCounter=0;
+                checkMoveCollision();
+                if(bottomCollision){
+                    activate = false;
+                }
+            }
+        }
     public void draw(Graphics2D g2) {
         int margin = 2;
         g2.setColor(b[0].c);

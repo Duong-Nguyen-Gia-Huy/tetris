@@ -5,6 +5,7 @@ import java.awt.Graphics2D;
 import java.awt.BasicStroke;
 import java.awt.Font;
 import java.awt.RenderingHints;
+import java.util.ArrayList;
 //my file
 import mino.Mino;
 import mino.Block;
@@ -27,6 +28,11 @@ public class PlayManager {
     Mino currentMino;
     final int mino_start_x;
     final int mino_start_y;
+//next Mino
+    Mino nextMino;
+    final int nextMino_x;
+    final int nextMino_y;
+    public static ArrayList<Block> staticBlocks = new ArrayList<>();
 //Others
 public static int dropInterval = 60;
 //start the place to set Mino
@@ -42,10 +48,69 @@ public static int dropInterval = 60;
         currentMino = pickMino();
 
         currentMino.setXY(mino_start_x,mino_start_y);
+        //set the next mino
+        nextMino_x= r_x+130;
+        nextMino_y= b_y-420;
+        nextMino= pickMino();
+        nextMino.setXY(nextMino_x,nextMino_y);
 
     }
+
     public void update(){
-        currentMino.update();
+
+
+        if(currentMino.activate){
+        currentMino.update();}
+        else{
+            // if currentmino not active, put in static Block
+            staticBlocks.add(currentMino.b[0]);
+            staticBlocks.add(currentMino.b[1]);
+            staticBlocks.add(currentMino.b[2]);
+            staticBlocks.add(currentMino.b[3]);
+
+
+            currentMino.deactivating = false;
+
+            currentMino=nextMino;
+            currentMino.setXY(mino_start_x,mino_start_y);
+            nextMino = pickMino();
+            nextMino.setXY(nextMino_x,nextMino_y);
+            checkDelete();
+        }
+    }
+    public void checkDelete(){
+        int x = l_x;
+        int y = t_y;
+        int blockCount=0;
+        while(x<r_x && y<b_y){
+
+            for( int i = 0; i<staticBlocks.size() ; i++ ){
+                if(staticBlocks.get(i).x == x && staticBlocks.get(i).y == y){
+                    //increase if static block
+                    blockCount++;
+                }
+            }
+
+
+            x+=Block.size;
+            if(x==r_x){
+                if(blockCount == 12){
+                    for( int i = staticBlocks.size() -1; i>-1; i--){
+                        if(staticBlocks.get(i).y == y){
+                            staticBlocks.remove(i);
+                        }
+                    }
+                    for( int i = 0; i< staticBlocks.size();i++){
+                        if(staticBlocks.get(i).y < y){
+                            staticBlocks.get(i).y +=Block.size;
+                        }
+                    }
+                }
+                blockCount=0;
+                x=l_x;
+                y+=Block.size;
+            }
+        }
     }
     // random pick Mino
     private Mino pickMino(){
@@ -68,24 +133,29 @@ public static int dropInterval = 60;
         g2.setStroke(new BasicStroke(4f));
         g2.drawRect(l_x-4,t_y-4,width+8,height+8);
         //draw next Mino frame
-        int x = r_x+100;
-        int y = b_y -200;
+        int x = r_x +50;
+        int y = b_y -500;
         g2.drawRect(x,y,200,200);
         g2.setFont(new Font("Arial",Font.PLAIN,30));
         g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-        g2.drawString("NEXT", x+60, y+30);
+        g2.drawString("NEXT", x+55, y-30);
 //draw the pause text
-        g2.setColor(Color.yellow);
-        g2.setFont(g2.getFont().deriveFont(50f));
+        g2.setColor(Color.green);
+        g2.setFont(g2.getFont().deriveFont(80f));
         if ( KeyHandler.pause){
-            x= l_x+100;
+            x= l_x;
             y=t_y+300;
-            g2.drawString("PAUSE",x,y);
+            g2.drawString("PAUSED",x,y);
+        }
+        for(int i =0; i < staticBlocks.size();i++){
+            staticBlocks.get(i).draw(g2);
         }
         //Draw the currentMino
         if ( currentMino!= null){
             currentMino.draw(g2);
         }
+        //draw the next mino
+        nextMino.draw(g2);
         
     }
 }
