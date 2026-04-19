@@ -29,9 +29,19 @@ public class KeyHandler implements KeyListener{
         }
         if(code == KeyEvent.VK_SPACE){
             if(pause){
-                pause = false;
+                pause=false;
+                
+                GamePanel.music.play(0,true);
+                GamePanel.music.loop();
+
             }
-            else {pause = true;}
+                
+            else {
+                pause=true;
+                GamePanel.music.stop();
+            }
+
+            
         }
     }
 }

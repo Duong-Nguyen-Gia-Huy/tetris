@@ -5,6 +5,8 @@ import java.awt.Graphics2D;
 import main.PlayManager;
 import main.KeyHandler;
 
+import main.GamePanel;
+
 public class Mino {
     boolean leftCollision=false,rightCollision=false,bottomCollision=false;
     public Block b[] = new Block[4];
@@ -133,6 +135,7 @@ if(KeyHandler.down) {
 //when moved, reset counter
 
             KeyHandler.up = false;
+            GamePanel.se.play(3,false);
         }
         checkMoveCollision();
         if(KeyHandler.left) {
@@ -161,6 +164,9 @@ if(KeyHandler.down) {
         }
 
         if(bottomCollision){
+            if ( deactivating == false){
+                GamePanel.se.play(4,false);
+            }
             deactivating=true;
 
     }

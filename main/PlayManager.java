@@ -6,6 +6,7 @@ import java.awt.BasicStroke;
 import java.awt.Font;
 import java.awt.RenderingHints;
 import java.util.ArrayList;
+
 //my file
 import mino.Mino;
 import mino.Block;
@@ -35,6 +36,19 @@ public class PlayManager {
     public static ArrayList<Block> staticBlocks = new ArrayList<>();
 //Others
 public static int dropInterval = 60;
+//music name
+    public static Sound music = new Sound();
+    public static Sound se = new Sound();
+//effect
+    boolean effectCounterOn;
+    int effectCounter=0;
+    ArrayList<Integer> effectY = new ArrayList<>();
+//lvl+ score
+    int level=1;
+    int score=0;
+    int lines=0;
+//gameover
+    boolean gameOver=false;
 //start the place to set Mino
     public PlayManager(){
         l_x = (GamePanel.PANEL_WIDTH/2)-(width/2); //middle of the window
@@ -67,7 +81,13 @@ public static int dropInterval = 60;
             staticBlocks.add(currentMino.b[1]);
             staticBlocks.add(currentMino.b[2]);
             staticBlocks.add(currentMino.b[3]);
+            //check if the game over
+            if(currentMino.b[0].x == mino_start_x && currentMino.b[0].y == mino_start_y){
+                //mean if the next Mino cant move at all, then game over
+                gameOver=true;
 
+                
+            }
 
             currentMino.deactivating = false;
 
@@ -82,6 +102,8 @@ public static int dropInterval = 60;
         int x = l_x;
         int y = t_y;
         int blockCount=0;
+        int lineCount = 0;
+        int scoreP=0;
         while(x<r_x && y<b_y){
 
             for( int i = 0; i<staticBlocks.size() ; i++ ){
@@ -95,22 +117,59 @@ public static int dropInterval = 60;
             x+=Block.size;
             if(x==r_x){
                 if(blockCount == 12){
+                    GamePanel.se.play(1,false);
+                    
+                    lines++;
+                    
+
+
+                    
+                    effectCounterOn=true;
+                    effectY.add(y);
+
                     for( int i = staticBlocks.size() -1; i>-1; i--){
                         if(staticBlocks.get(i).y == y){
                             staticBlocks.remove(i);
                         }
                     }
+                    
+                    //if reach certain score-> increase speed
+                    if(lines%10 ==0 && dropInterval >1){
+                        level +=1;
+                        if(dropInterval >10){
+                            dropInterval-=10;
+                        }
+                        else{
+                            dropInterval -=1;
+                        }
+                    }
+
+                    
                     for( int i = 0; i< staticBlocks.size();i++){
                         if(staticBlocks.get(i).y < y){
                             staticBlocks.get(i).y +=Block.size;
                         }
                     }
+                    lineCount++;
                 }
                 blockCount=0;
                 x=l_x;
                 y+=Block.size;
             }
+
         }
+        if(lineCount>0){
+            GamePanel.se.play(1,false);
+            switch(lineCount){
+                case 1: scoreP=lineCount*40*level;
+                case 2: scoreP=lineCount*100*level;
+                case 3:scoreP=lineCount*300*level;
+                case 4: scoreP=lineCount*1200*level;
+            }
+            score+=scoreP;
+            lineCount=0;
+        }
+
     }
     // random pick Mino
     private Mino pickMino(){
@@ -135,20 +194,40 @@ public static int dropInterval = 60;
         //draw next Mino frame
         int x = r_x +50;
         int y = b_y -500;
-        g2.drawRect(x,y,200,200);
+        g2.drawRect(x,y-30,300,230);
         g2.setFont(new Font("Arial",Font.PLAIN,30));
         g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-        g2.drawString("NEXT", x+55, y-30);
-//draw the pause text
-        g2.setColor(Color.green);
-        g2.setFont(g2.getFont().deriveFont(80f));
-        if ( KeyHandler.pause){
-            x= l_x;
-            y=t_y+300;
-            g2.drawString("PAUSED",x,y);
-        }
+        g2.drawString("NEXT", x+55, y);
+        g2.drawRect(x,y+200,300,300);
+//score+ lvl
+        x+=40;
+        y+=280;
+        g2.drawString("LEVEL:"+level,x-30,y); y+=70;
+        g2.drawString("LINES: "+lines,x-30,y);y+=70;
+        g2.drawString("SCORE: "+score,x-30,y);
+//tittle
+        x= 35;
+        y=t_y+320;
+        g2.setColor(Color.white);
+        g2.setFont(new Font("Times New Roman", Font.ITALIC,60));
+        g2.drawString("TETRIS",x,y);
+//draw block
         for(int i =0; i < staticBlocks.size();i++){
             staticBlocks.get(i).draw(g2);
+        }
+        //draw effect
+        if(effectCounterOn){
+            effectCounter++;
+
+            g2.setColor(Color.yellow);
+            for ( int i = 0; i<effectY.size();i++){
+                g2.fillRect(l_x, effectY.get(i),width,Block.size);
+            }
+            if (effectCounter == 10){
+                effectCounterOn = false;
+                effectCounter = 0;
+                effectY.clear();
+            }
         }
         //Draw the currentMino
         if ( currentMino!= null){
@@ -156,6 +235,27 @@ public static int dropInterval = 60;
         }
         //draw the next mino
         nextMino.draw(g2);
+//draw the pause text
+        g2.setColor(Color.green);
+        g2.setFont(g2.getFont().deriveFont(80f));
+        if ( KeyHandler.pause && gameOver == false){
+            x= l_x;
+            y=t_y+300;
+            g2.drawString("PAUSED",x,y);
+            
+        }
+
+//gameOver text
+        g2.setColor(Color.red);
+        g2.setFont(g2.getFont().deriveFont(80f));
+        if (gameOver){
+            x= l_x;
+            y=t_y+300;
+            g2.drawString("GAME OVER!!!",x,y);
+            GamePanel.music.stop();
+            GamePanel.se.play(2,false);
+            GamePanel.music.stop();
+        }
         
     }
 }

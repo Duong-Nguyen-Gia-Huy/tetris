@@ -11,6 +11,8 @@ public class GamePanel extends JPanel implements Runnable{
     final int FPS = 60;
 
     PlayManager pm;
+    public static Sound music = new Sound();
+    public static Sound se = new Sound();
     Thread gameThread;
     Timer timer;
 
@@ -32,7 +34,10 @@ public class GamePanel extends JPanel implements Runnable{
     public void launchGame(){
         gameThread = new Thread(this);
         gameThread.start();
-    }
+
+        music.play(0,true);
+        music.loop();
+    } 
     @Override
     public void run(){
         //game loop
@@ -56,7 +61,7 @@ public class GamePanel extends JPanel implements Runnable{
 
     }
     private void update() {
-        if(KeyHandler.pause == false){
+        if(KeyHandler.pause == false && pm.gameOver==false){
         pm.update();
         }
     }
