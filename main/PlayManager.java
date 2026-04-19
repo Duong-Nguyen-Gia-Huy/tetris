@@ -85,7 +85,7 @@ public static int dropInterval = 60;
             if(currentMino.b[0].x == mino_start_x && currentMino.b[0].y == mino_start_y){
                 //mean if the next Mino cant move at all, then game over
                 gameOver=true;
-
+                GamePanel.se.play(2,false);
                 
             }
 
@@ -102,7 +102,7 @@ public static int dropInterval = 60;
         int x = l_x;
         int y = t_y;
         int blockCount=0;
-        int lineCount = 0;
+        int lineCount =0;
         int scoreP=0;
         while(x<r_x && y<b_y){
 
@@ -120,7 +120,7 @@ public static int dropInterval = 60;
                     GamePanel.se.play(1,false);
                     
                     lines++;
-                    
+                    lineCount++;
 
 
                     
@@ -150,7 +150,7 @@ public static int dropInterval = 60;
                             staticBlocks.get(i).y +=Block.size;
                         }
                     }
-                    lineCount++;
+                    
                 }
                 blockCount=0;
                 x=l_x;
@@ -161,13 +161,13 @@ public static int dropInterval = 60;
         if(lineCount>0){
             GamePanel.se.play(1,false);
             switch(lineCount){
-                case 1: scoreP=lineCount*40*level;
-                case 2: scoreP=lineCount*100*level;
-                case 3:scoreP=lineCount*300*level;
-                case 4: scoreP=lineCount*1200*level;
+                case 1: scoreP=40*level;lineCount=0;break;
+                case 2: scoreP=100*level;lineCount=0;break;
+                case 3:scoreP=300*level;lineCount=0;break;
+                case 4: scoreP=1200*level;lineCount=0;break;
             }
             score+=scoreP;
-            lineCount=0;
+
         }
 
     }
@@ -253,9 +253,10 @@ public static int dropInterval = 60;
             y=t_y+300;
             g2.drawString("GAME OVER!!!",x,y);
             GamePanel.music.stop();
-            GamePanel.se.play(2,false);
-            GamePanel.music.stop();
+            
+
         }
         
     }
+    
 }
