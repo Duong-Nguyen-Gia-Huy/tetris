@@ -1,11 +1,12 @@
 package main;
-import java.awt.Color;
 import java.util.Random;
-import java.awt.Graphics2D;
-import java.awt.BasicStroke;
-import java.awt.Font;
-import java.awt.RenderingHints;
 import java.util.ArrayList;
+
+import javax.imageio.ImageIO;
+
+import java.awt.*;
+import java.io.File;
+import java.io.IOException;
 
 //my file
 import mino.Mino;
@@ -18,6 +19,11 @@ import mino.Mino_Square;
 import mino.Mino_Bar;
 import mino.Mino_T;
 public class PlayManager {
+    //image
+    private Image gameoverlogo;
+    private Image sideBar;
+    private Image sideBar1;
+    private Image frameimg;
     //main play area
     final int width=360;
     final int height=600;
@@ -51,6 +57,7 @@ public static int dropInterval = 60;
     boolean gameOver=false;
 //start the place to set Mino
     public PlayManager(){
+        
         l_x = (GamePanel.PANEL_WIDTH/2)-(width/2); //middle of the window
         r_x = l_x+width;
         t_y = 50;
@@ -67,8 +74,18 @@ public static int dropInterval = 60;
         nextMino_y= b_y-420;
         nextMino= pickMino();
         nextMino.setXY(nextMino_x,nextMino_y);
-
-    }
+        //create image 
+            try{
+            gameoverlogo = ImageIO.read(new File("images/gameover.png"));
+            sideBar = ImageIO.read(new File("images/sidebar.jpg"));
+            sideBar1 = ImageIO.read(new File("images/sidebar1.jpg"));
+            //frameimg = ImageIO.read(new File("images/frame.png"));
+        }
+            catch(IOException e){
+                System.out.println("Lỗi đọc ảnh: " + e.getMessage());
+                e.printStackTrace();
+            }
+        }
 
     public void update(){
 
@@ -194,23 +211,24 @@ public static int dropInterval = 60;
         //draw next Mino frame
         int x = r_x +50;
         int y = b_y -500;
-        g2.drawRect(x,y-30,300,230);
         g2.setFont(new Font("Arial",Font.PLAIN,30));
         g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-        g2.drawString("NEXT", x+55, y);
-        g2.drawRect(x,y+200,300,300);
+
+//sidebar
+        
+        g2.drawImage(sideBar, x - 45, y-65, 300, 300, null);
+        g2.setColor(Color.black);
+        g2.drawString("NEXT",x+70,y-5);
+        g2.drawImage(sideBar1, x- 45, y+200, 300, 300, null);
+        g2.drawImage(frameimg, x-30, y, 300, 460, null);
 //score+ lvl
-        x+=40;
-        y+=280;
-        g2.drawString("LEVEL:"+level,x-30,y); y+=70;
-        g2.drawString("LINES: "+lines,x-30,y);y+=70;
-        g2.drawString("SCORE: "+score,x-30,y);
-//tittle
-        x= 35;
-        y=t_y+320;
-        g2.setColor(Color.white);
-        g2.setFont(new Font("Times New Roman", Font.ITALIC,60));
-        g2.drawString("TETRIS",x,y);
+        x+=85;
+        y+=290;
+        g2.setColor(Color.black);
+        g2.drawString("level:"+level,x-30,y); y+=73;
+        g2.drawString("lines:"+lines,x-30,y);y+=72;
+        g2.drawString("score:"+score,x-30,y);
+
 //draw block
         for(int i =0; i < staticBlocks.size();i++){
             staticBlocks.get(i).draw(g2);
@@ -251,7 +269,7 @@ public static int dropInterval = 60;
         if (gameOver){
             x= l_x;
             y=t_y+300;
-            g2.drawString("GAME OVER!!!",x,y);
+            g2.drawImage(gameoverlogo, x-66, y-200, 500, 500, null);
             GamePanel.music.stop();
             
 

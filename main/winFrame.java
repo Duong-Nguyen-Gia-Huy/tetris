@@ -2,7 +2,6 @@ package main;
 import javax.swing.JFrame;
 public class winFrame extends JFrame{
     GamePanel panel;
-
     winFrame() {
         panel = new GamePanel();
         
