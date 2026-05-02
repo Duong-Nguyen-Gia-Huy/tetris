@@ -15,7 +15,7 @@ public class Mino {
     int direction = 1;
     public boolean activate = true;
     public boolean deactivating;
-    int deactivatingCounter=0;
+    public int deactivatingCounter=0;
 
 
 

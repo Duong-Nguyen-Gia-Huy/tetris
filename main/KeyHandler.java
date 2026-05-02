@@ -3,6 +3,7 @@ import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 public class KeyHandler implements KeyListener{
     public static boolean up,down,left,right,pause=false;
+    public static boolean retry = false;
     @Override
     public void keyReleased(KeyEvent e){
         
@@ -42,6 +43,9 @@ public class KeyHandler implements KeyListener{
             }
 
             
+        }
+        if(code == KeyEvent.VK_R){
+            retry = true;
         }
     }
 }

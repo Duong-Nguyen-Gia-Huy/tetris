@@ -1,12 +1,10 @@
 package main;
 import java.util.Random;
 import java.util.ArrayList;
-
+import java.io.*;
 import javax.imageio.ImageIO;
 
 import java.awt.*;
-import java.io.File;
-import java.io.IOException;
 
 //my file
 import mino.Mino;
@@ -21,9 +19,6 @@ import mino.Mino_T;
 public class PlayManager {
     //image
     private Image gameoverlogo;
-    private Image sideBar;
-    private Image sideBar1;
-    private Image frameimg;
     //main play area
     final int width=360;
     final int height=600;
@@ -55,9 +50,30 @@ public static int dropInterval = 60;
     int lines=0;
 //gameover
     boolean gameOver=false;
+//high score
+    private int highScore = 0;
+    private static final String HIGHSCORE_FILE = "highscore.txt";
+
 //start the place to set Mino
+private void loadHighScore() {
+    try (BufferedReader reader = new BufferedReader(new FileReader(HIGHSCORE_FILE))) {
+        String line = reader.readLine();
+        if (line != null) highScore = Integer.parseInt(line);
+    } catch (Exception e) {
+        highScore = 0;
+    }
+}
+
+// Ghi high score mới
+private void saveHighScore(int score) {
+    try (PrintWriter writer = new PrintWriter(new FileWriter(HIGHSCORE_FILE))) {
+        writer.print(score);
+    } catch (Exception e) {
+        System.out.println("Can't save high score: " + e.getMessage());
+    }
+}
     public PlayManager(){
-        
+        loadHighScore();
         l_x = (GamePanel.PANEL_WIDTH/2)-(width/2); //middle of the window
         r_x = l_x+width;
         t_y = 50;
@@ -77,18 +93,19 @@ public static int dropInterval = 60;
         //create image 
             try{
             gameoverlogo = ImageIO.read(new File("images/gameover.png"));
-            sideBar = ImageIO.read(new File("images/sidebar.jpg"));
-            sideBar1 = ImageIO.read(new File("images/sidebar1.jpg"));
-            //frameimg = ImageIO.read(new File("images/frame.png"));
         }
             catch(IOException e){
-                System.out.println("Lỗi đọc ảnh: " + e.getMessage());
+                System.out.println(e.getMessage());
                 e.printStackTrace();
             }
         }
 
     public void update(){
-
+        if(gameOver && KeyHandler.retry) {
+            resetGame();
+            KeyHandler.retry = false;  
+            return;  
+        }
 
         if(currentMino.activate){
         currentMino.update();}
@@ -215,20 +232,35 @@ public static int dropInterval = 60;
         g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
 //sidebar
-        
-        g2.drawImage(sideBar, x - 45, y-65, 300, 300, null);
-        g2.setColor(Color.black);
-        g2.drawString("NEXT",x+70,y-5);
-        g2.drawImage(sideBar1, x- 45, y+200, 300, 300, null);
-        g2.drawImage(frameimg, x-30, y, 300, 460, null);
+//(NEXT mino)
+        g2.setColor(new Color(30, 30, 30));
+        g2.fillRect(x-25, y-100, 300, 300);
+        g2.setColor(new Color(100, 100, 100));
+        g2.setStroke(new BasicStroke(3));
+        g2.drawRect(x-25, y-100, 300, 300);
+
+//(score/level)
+        g2.setColor(new Color(30, 30, 30));
+        g2.fillRect(x-25, y+200, 300, 300);
+        g2.setColor(new Color(100, 100, 100));
+        g2.setStroke(new BasicStroke(3));
+        g2.drawRect(x-25, y+200, 300, 300);
+//text
+
+g2.setFont(new Font("Arial", Font.BOLD, 35));
+g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+g2.setColor(Color.white);
+g2.drawString("NEXT", x+70, y-5);
+
 //score+ lvl
-        x+=85;
-        y+=290;
-        g2.setColor(Color.black);
+        x+=35;
+        y+=255;
+        g2.setColor(Color.green);
         g2.drawString("level:"+level,x-30,y); y+=73;
         g2.drawString("lines:"+lines,x-30,y);y+=72;
-        g2.drawString("score:"+score,x-30,y);
-
+        g2.drawString("score:"+score,x-30,y);y += 72;
+        g2.setColor(Color.ORANGE);
+        g2.drawString("Highscore:" + highScore, x-30, y);
 //draw block
         for(int i =0; i < staticBlocks.size();i++){
             staticBlocks.get(i).draw(g2);
@@ -267,14 +299,53 @@ public static int dropInterval = 60;
         g2.setColor(Color.red);
         g2.setFont(g2.getFont().deriveFont(80f));
         if (gameOver){
-            x= l_x;
-            y=t_y+300;
-            g2.drawImage(gameoverlogo, x-66, y-200, 500, 500, null);
-            GamePanel.music.stop();
-            
 
-        }
+    x= l_x;
+    y=t_y+300;
+    GamePanel.music.stop();
+    
+    if(gameoverlogo != null){
+        g2.drawImage(gameoverlogo, x-66, y-200, 500, 500, null);
+    } else {
+        g2.setColor(Color.red);
+        g2.drawString("GAME OVER", x, y);
+    }
+    if (score > highScore) {
+        highScore = score;
+        saveHighScore(highScore);
+    }
+    g2.setFont(g2.getFont().deriveFont(30f));
+            g2.setColor(Color.yellow);
+            g2.drawString("Press R to retry", x + 100, y + 250);
+}
         
     }
-    
+    //reset
+public void resetGame() {
+        staticBlocks.clear();
+        
+        level = 1;
+        score = 0;
+        lines = 0;
+        gameOver = false;
+        dropInterval = 60;
+        
+        // Reset hiệu ứng xóa dòng
+        effectCounterOn = false;
+        effectCounter = 0;
+        effectY.clear();
+        
+        // Tạo lại Mino hiện tại
+        currentMino = pickMino();
+        currentMino.setXY(mino_start_x, mino_start_y);
+        currentMino.activate = true;
+        currentMino.deactivating = false;
+        currentMino.deactivatingCounter = 0;
+        
+        nextMino = pickMino();
+        nextMino.setXY(nextMino_x, nextMino_y);
+        
+        GamePanel.music.play(0, true);
+        GamePanel.music.loop();
+    }
 }

@@ -32,12 +32,12 @@ public class GamePanel extends JPanel implements Runnable{
     GamePanel(){
         
         try {
-            backgroundImage = ImageIO.read(new File("images/darkbackground.jpg"));
+            backgroundImage = ImageIO.read(new File("images/darkbackground.png"));
             tetrislogo = ImageIO.read(new File("images/logo.png"));
             ImageIcon gifIcon = new ImageIcon("images/background.gif");
             backgroundGif = gifIcon.getImage();
         } catch (Exception e) {
-            System.out.println("Lỗi load ảnh: " + e.getMessage());
+            System.out.println(e.getMessage());
         }
         //add background image
         this.setPreferredSize(new Dimension(PANEL_WIDTH, PANEL_HEIGHT));
@@ -83,9 +83,7 @@ public class GamePanel extends JPanel implements Runnable{
 
     }
     private void update() {
-        if(KeyHandler.pause == false && pm.gameOver==false){
         pm.update();
-        }
     }
     public void paintComponent(Graphics g){
         super.paintComponent(g);
