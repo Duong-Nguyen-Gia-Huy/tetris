@@ -101,10 +101,16 @@ private void saveHighScore(int score) {
         }
 
     public void update(){
-        if(gameOver && KeyHandler.retry) {
+        if(gameOver) {
+            if(gameOver && KeyHandler.retry) {
             resetGame();
             KeyHandler.retry = false;  
             return;  
+        }
+        return;
+        };
+        if(KeyHandler.pause){
+            return;
         }
 
         if(currentMino.activate){
@@ -330,12 +336,10 @@ public void resetGame() {
         gameOver = false;
         dropInterval = 60;
         
-        // Reset hiệu ứng xóa dòng
         effectCounterOn = false;
         effectCounter = 0;
         effectY.clear();
         
-        // Tạo lại Mino hiện tại
         currentMino = pickMino();
         currentMino.setXY(mino_start_x, mino_start_y);
         currentMino.activate = true;
